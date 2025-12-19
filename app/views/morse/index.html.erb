@@ -1,0 +1,57 @@
+<div class="page">
+  <header class="header">
+    <h1>モールス信号ジェネレーター</h1>
+    <p>入力したテキストをアルファベットに正規化し、モールス信号と音声を生成します。</p>
+  </header>
+
+  <%= form_with url: convert_path, method: :post, local: true, class: "form" do |form| %>
+    <div class="field">
+      <%= form.label :message, "テキストを入力", class: "label" %>
+      <%= form.text_field :message, value: @input_text, placeholder: "例: SOSを送信します", class: "input" %>
+    </div>
+    <%= form.submit "変換して再生", class: "button" %>
+  <% end %>
+
+  <% if @morse_code.present? %>
+    <section class="result">
+      <h2>変換結果</h2>
+      <dl>
+        <div>
+          <dt>アルファベット</dt>
+          <dd><%= @normalized_text.presence || "なし" %></dd>
+        </div>
+        <div>
+          <dt>モールス信号</dt>
+          <dd class="mono"><%= @morse_code %></dd>
+        </div>
+      </dl>
+
+      <% if @audio_data_uri.present? %>
+        <div class="audio">
+          <audio controls src="<%= @audio_data_uri %>"></audio>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+
+  <p class="help">対応: 英数字とスペース（その他の記号は無視されます）。</p>
+</div>
+
+<style>
+  .page { max-width: 760px; margin: 32px auto; padding: 24px; font-family: "Helvetica Neue", Arial, sans-serif; }
+  .header h1 { margin: 0 0 8px; }
+  .header p { margin: 0 0 24px; color: #4a5568; }
+  .form { display: grid; gap: 12px; }
+  .field { display: grid; gap: 6px; }
+  .label { font-weight: 600; color: #2d3748; }
+  .input { padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 16px; width: 100%; }
+  .button { width: fit-content; padding: 10px 16px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  .button:hover { background: #1d4ed8; }
+  .result { margin-top: 24px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+  dl { margin: 0; display: grid; gap: 8px; }
+  dt { font-weight: 700; color: #1f2937; }
+  dd { margin: 2px 0 0; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+  .audio { margin-top: 12px; }
+  .help { margin-top: 12px; color: #4a5568; font-size: 14px; }
+</style>
